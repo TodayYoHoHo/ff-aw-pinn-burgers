@@ -1,31 +1,35 @@
 """Neural network architectures for Pure MLP, Vanilla PINN, and FF-AW-PINN."""
 
 from typing import Sequence
-import math
 import torch
 import torch.nn as nn
 
 
 class MultiScaleFourierEmbedding(nn.Module):
-    """Multi-scale random Fourier feature mapping concatenated with raw coordinates.
+    """Multi-scale bounded random Fourier feature mapping concatenated with raw coordinates.
 
-    Maps v = (x, t) -> [x, t, sin(2*pi*B_k*v), cos(2*pi*B_k*v)] across multiple
+    Maps normalized v = (x, t_norm) -> [v, sin(v @ B), cos(v @ B)] across multiple
     frequency scales to mitigate spectral bias near sharp gradients/shocks
     (Wang et al., 2021).
+
+    Uses anisotropic, truncated-normal frequency initialization (gentler along t than x)
+    to prevent outlier high-frequency oscillations across random seeds.
     """
 
     def __init__(
         self,
         in_dim: int = 2,
         num_features_per_scale: int = 12,
-        scales: Sequence[float] = (1.0, 2.5),
+        x_scales: Sequence[float] = (1.0, 2.5),
+        t_scales: Sequence[float] = (0.5, 1.2),
     ):
         super().__init__()
+        assert len(x_scales) == len(t_scales), "x_scales and t_scales must match length"
         bs = []
-        for s in scales:
-            # Fixed random projection matrix per frequency scale (radians, matched to pi)
-            b = torch.randn(in_dim, num_features_per_scale) * s
-            bs.append(b)
+        for sx, st in zip(x_scales, t_scales):
+            bx = torch.clamp(torch.randn(1, num_features_per_scale), -2.0, 2.0) * sx
+            bt = torch.clamp(torch.randn(1, num_features_per_scale), -2.0, 2.0) * st
+            bs.append(torch.cat([bx, bt], dim=0))
         self.register_buffer("B", torch.cat(bs, dim=1))
         self.out_dim = in_dim + 2 * self.B.shape[1]
 
@@ -45,7 +49,8 @@ class PINNNet(nn.Module):
         num_layers: int = 4,
         use_fourier: bool = False,
         fourier_features: int = 12,
-        fourier_scales: Sequence[float] = (1.0, 2.5),
+        x_scales: Sequence[float] = (1.0, 2.5),
+        t_scales: Sequence[float] = (0.5, 1.2),
     ):
         super().__init__()
         self.use_fourier = use_fourier
@@ -53,7 +58,8 @@ class PINNNet(nn.Module):
             self.embedding = MultiScaleFourierEmbedding(
                 in_dim=in_dim,
                 num_features_per_scale=fourier_features,
-                scales=fourier_scales,
+                x_scales=x_scales,
+                t_scales=t_scales,
             )
             first_dim = self.embedding.out_dim
         else:

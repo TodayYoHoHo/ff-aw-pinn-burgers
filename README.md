@@ -47,16 +47,34 @@
 
 ## 三、环境安装与一键复现
 
-本实验完全兼容普通 CPU（已在 Intel Core i5-4210M 纯 CPU 环境下验证通过）及 GPU：
+本实验完全兼容普通 CPU（已在 Intel Core i5-4210M 纯 CPU 环境下验证通过）及 GPU（**推荐 Kaggle 免费 T4/P100 GPU 跑完整 5 种子 v2 套件，约 3–5 分钟**）：
+
+### 方式 A：在 Kaggle Notebooks 免费 GPU 上一键跑完整 5 种子套件（最推荐）
+新建 Kaggle Notebook（右侧 Settings → Accelerator 选择 `GPU T4 x2` 或 `GPU P100`，Internet 开启），在单元格中运行：
 
 ```bash
-# 1. 创建虚拟环境并安装依赖（CPU 版 PyTorch 示例）
-pip install -r requirements.txt
+!git clone https://github.com/TodayYoHoHo/ff-aw-pinn-burgers.git
+%cd ff-aw-pinn-burgers
+!python run_experiments.py
+!python plot_figures.py
+```
 
-# 2. 运行全部实验（正演多模型对比 + 消融实验 + 0%~10% 含噪反演）
+运行完成后将生成的 `results/` 和 `figures/` 打包下载回本地即可。
+
+### 方式 B：本地 Windows / Linux 运行
+
+```bash
+# 1. 创建虚拟环境并安装依赖（Windows 若首次装 PyTorch 报 WinError 126，请先安装 Microsoft VC++ 2015-2022 x64 运行库）
+pip install numpy scipy matplotlib seaborn pandas
+pip install torch --index-url https://download.pytorch.org/whl/cpu   # 若有 CUDA 显卡请改用对应 cu124 源
+
+# 2. 快速 1 种子验证（适合普通双核 CPU，约 3–5 分钟）
+python run_experiments.py --quick
+
+# 3. 完整 5 种子正演消融 + 3 种子含噪反演套件
 python run_experiments.py
 
-# 3. 生成全部 5 张 300 DPI 论文图表
+# 4. 生成全部 5 张 300 DPI 论文图表（含动态权重曲线与多种子箱线图）
 python plot_figures.py
 ```
 
