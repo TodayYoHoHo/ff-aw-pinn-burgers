@@ -379,9 +379,9 @@ def plot_fig6_heat2d(preds, metrics, out_dirs):
     n2s = inv2d["ff_aw_pinn"][nkeys[0]]["n_seeds"]
     axes[3].set_title(f"(d) 2D 热扩散率反演（{n2s} 种子）", fontsize=10.0, fontweight="bold")
     axes[3].grid(True, axis="y", alpha=0.3, ls="--")
-    axes[3].legend(fontsize=8.2)
+    axes[3].legend(fontsize=8.0, loc="upper center", ncol=2, frameon=True)
     yt = max([m + s for m, s in zip(vm, vs)] + [m + s for m, s in zip(om, os_)])
-    axes[3].set_ylim(0, max(yt * 1.18, 2.0))
+    axes[3].set_ylim(0, max(yt * 1.32, 2.5))
     for bars, stds in ((b1, vs), (b2, os_)):
         for bar, sd in zip(bars, stds):
             h = bar.get_height()

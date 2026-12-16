@@ -1,0 +1,11 @@
+﻿Benchmark,Model,Params,Colloc_Final,Adam_s,AW_s,RAR_s,LBFGS_s,Total_s
+1D Burgers Forward,Pure Data MLP,12737,0,8.96,0.0,0.0,9.33,18.29
+1D Burgers Forward,Vanilla PINN,12737,3000,19.73,0.0,0.0,14.23,33.96
+1D Burgers Forward,Vanilla + RAR only,12737,3600,20.1,0.0,0.03,14.43,34.55
+1D Burgers Forward,FF-AW-PINN (w/o FF),12737,3600,19.92,0.27,0.01,14.27,34.47
+1D Burgers Forward,FF-AW-PINN (w/o AW),15809,3600,25.23,0.0,0.01,16.68,41.92
+1D Burgers Forward,FF-AW-PINN (w/o RAR),15809,3000,25.34,0.3,0.0,16.39,42.02
+1D Burgers Forward,FF-AW-PINN (Ours),15809,3600,25.24,0.3,0.01,16.67,42.22
+2D Heat Forward,Pure Data MLP,12801,0,9.11,0.0,0.0,8.12,17.23
+2D Heat Forward,Vanilla PINN,12801,4000,27.2,0.0,0.0,12.71,39.91
+2D Heat Forward,FF-AW-PINN (Ours),15873,4800,35.69,0.37,0.02,15.85,51.93

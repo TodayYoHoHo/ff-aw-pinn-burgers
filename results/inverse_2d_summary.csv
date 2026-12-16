@@ -1,0 +1,5 @@
+﻿Model,Noise,alpha_est_mean,alpha_err_mean,alpha_err_std,heldout_L2_pct_mean,time_s
+vanilla_pinn,0%,0.01932,3.4,2.46,4.69,37.51
+ff_aw_pinn,0%,0.01995,0.25,0.17,0.58,49.59
+vanilla_pinn,5%,0.01936,3.2,2.49,4.71,37.55
+ff_aw_pinn,5%,0.01984,1.1,0.46,1.97,48.41
