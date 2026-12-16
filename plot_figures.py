@@ -238,13 +238,15 @@ def plot_fig4_loss_aw_ablation(metrics, out_dirs):
         patch.set_edgecolor("#2c3e50")
 
     rng = np.random.default_rng(0)
+    global_max = max(max(g) for g in data_groups)
     for i, vals in enumerate(data_groups, start=1):
         xs = i + rng.uniform(-0.12, 0.12, size=len(vals))
         ax3.scatter(xs, vals, color="#1a252f", s=22, zorder=4, alpha=0.85)
         mean_v = float(np.mean(vals))
-        ax3.text(i, max(vals) + max(max(g) for g in data_groups) * 0.04,
+        ax3.text(i, max(vals) + global_max * 0.035,
                  f"{mean_v:.2f}%", ha="center", va="bottom", fontsize=7.8, fontweight="bold")
 
+    ax3.set_ylim(-1.2, global_max * 1.18)
     ax3.set_xticks(range(1, len(ablation_keys) + 1))
     ax3.set_xticklabels([label_map[k] for k in ablation_keys], fontsize=8.3)
     ax3.set_ylabel("全场相对 $L_2$ 误差 (%)")
@@ -294,9 +296,11 @@ def plot_fig5_inverse_and_noise(metrics, out_dirs):
     ours_stds = [inv["ff_aw_pinn"][nk]["nu_rel_err_pct_std"] for nk in noise_keys]
 
     w = 0.34
-    b1 = ax2.bar(x_pos - w / 2, van_means, yerr=van_stds, capsize=3.5, width=w,
+    van_low = [min(m, s) for m, s in zip(van_means, van_stds)]
+    ours_low = [min(m, s) for m, s in zip(ours_means, ours_stds)]
+    b1 = ax2.bar(x_pos - w / 2, van_means, yerr=[van_low, van_stds], capsize=3.5, width=w,
                  color="#5dade2", edgecolor="#2c3e50", label="标准 PINN")
-    b2 = ax2.bar(x_pos + w / 2, ours_means, yerr=ours_stds, capsize=3.5, width=w,
+    b2 = ax2.bar(x_pos + w / 2, ours_means, yerr=[ours_low, ours_stds], capsize=3.5, width=w,
                  color="#e74c3c", edgecolor="#2c3e50", label="FF-AW-PINN (本文)")
     ax2.set_xticks(x_pos)
     ax2.set_xticklabels(noise_keys)
@@ -307,11 +311,12 @@ def plot_fig5_inverse_and_noise(metrics, out_dirs):
     ax2.grid(True, axis="y", alpha=0.3, ls="--")
     ax2.legend(fontsize=9)
 
-    ymax = max(van_means + ours_means) if (van_means or ours_means) else 10.0
+    y_top = max([m + s for m, s in zip(van_means, van_stds)] + [m + s for m, s in zip(ours_means, ours_stds)])
+    ax2.set_ylim(0, y_top * 1.15)
     for bars, stds in ((b1, van_stds), (b2, ours_stds)):
         for bar, sd in zip(bars, stds):
             h = bar.get_height()
-            ax2.text(bar.get_x() + bar.get_width() / 2, h + sd + ymax * 0.02,
+            ax2.text(bar.get_x() + bar.get_width() / 2, h + sd + y_top * 0.02,
                      f"{h:.2f}%", ha="center", va="bottom", fontsize=8.0)
 
     fig.tight_layout()
