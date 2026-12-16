@@ -6,8 +6,8 @@ Supports arbitrary spatial dimension d_s in {1, 2} with row-vector input v in R^
 
 Anisotropic bounded multi-scale Fourier feature projection matrix B in R^{(d_s+1) x (K*m)}:
     B = [B^(1), ..., B^(K)],  where each column block B^(k) has:
-      - spatial rows sampled from TruncNormal(0, 1; [-2, 2]) * sigma_s^(k)
-      - temporal row sampled from TruncNormal(0, 1; [-2, 2]) * sigma_t^(k)
+      - spatial rows sampled from ClippedNormal(0, 1; [-2, 2]) * sigma_s^(k)
+      - temporal row sampled from ClippedNormal(0, 1; [-2, 2]) * sigma_t^(k)
     B is registered as a non-trainable buffer (fixed during training).
     gamma(v) = [v, sin(v B), cos(v B)] in R^{N x (d_in + 2*K*m)}  (no extra 2*pi factor).
 """

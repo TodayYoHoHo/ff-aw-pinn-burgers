@@ -70,7 +70,7 @@ def plot_fig1_architecture(out_dirs):
 
     draw_box(0.25, 2.45, 1.55, 1.15, "时空输入 v\n1D: (x, t)\n2D: (x, y, t)\nLHS 配点 + 观测点", "#e8f4f8", "#2980b9", fs=8.3, bold=True)
     draw_box(0.25, 0.45, 1.55, 1.18, "两轮 RAR 残差采样\n(45% & 75% Adam)\n\n自动聚焦高梯度区域", "#fef5e7", "#d35400", fs=8.1)
-    draw_box(2.25, 2.45, 1.95, 1.15, "各向异性有界傅里叶\n$\\gamma(v)=[v,\\sin(vB),\\cos(vB)]$\n截断正态固定矩阵 B\n(缓解频谱偏差)", "#eafaf1", "#27ae60", fs=8.0, bold=True)
+    draw_box(2.25, 2.45, 1.95, 1.15, "各向异性有界傅里叶\n$\\gamma(v)=[v,\\sin(vB),\\cos(vB)]$\n裁剪正态固定矩阵 B\n(缓解频谱偏差)", "#eafaf1", "#27ae60", fs=8.0, bold=True)
     draw_box(4.65, 2.45, 1.65, 1.15, "紧凑 Tanh MLP\n4 × 64 隐藏层\n\n输出场预测\n$\\hat{u}(x,[y,]t)$", "#ebf5fb", "#2471a3", fs=8.4, bold=True)
     draw_box(6.75, 2.45, 1.90, 1.15, "PyTorch 自动微分\n一阶/二阶时空偏导\n1D Burgers / 2D 热传导\nPDE 残差 $f$", "#f4ecf7", "#8e44ad", fs=8.1, bold=True)
     draw_box(9.10, 2.45, 1.65, 1.15, "平方根阻尼梯度比 AW\n$w^{(0)}=1.0$ 公平起步\n仅统计主干参数 $\\theta$\n$\\mathcal{L}=w\\mathcal{L}_{anchor}+\\mathcal{L}_{PDE}$", "#fdedec", "#c0392b", fs=7.8, bold=True)
