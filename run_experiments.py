@@ -231,6 +231,11 @@ def safe_wilcoxon(a: List[float], b: List[float]) -> Dict[str, Any]:
     return {"p_value": float(pval), "statistic": float(stat), "n": len(a)}
 
 
+def sample_std(vals: List[float]) -> float:
+    """Return sample standard deviation (ddof=1), or 0.0 for single-seed quick runs."""
+    return float(np.std(vals, ddof=1)) if len(vals) > 1 else 0.0
+
+
 def select_median_record(records: List[Dict[str, Any]], key: str = "rel_l2") -> Dict[str, Any]:
     """Return the record closest to the median value (eliminates best-seed cherry-picking)."""
     vals = np.array([r[key] for r in records])
@@ -400,7 +405,7 @@ def main():
             "num_params": recs[0]["num_params"],
             "median_seed": med_rec["seed"],
             "rel_l2_mean": float(np.mean(l2s)),
-            "rel_l2_std": float(np.std(l2s)),
+            "rel_l2_std": sample_std(l2s),
             "rel_l2_median": float(np.median(l2s)),
             "rel_l2_iqr": float(q75 - q25),
             "rel_l2_min": float(np.min(l2s)),
@@ -478,13 +483,13 @@ def main():
             inv1d_summary[mkey][nkey] = {
                 "nu_true": NU_TRUE, "n_seeds": len(recs), "median_seed": med_rec["seed"],
                 "nu_est_mean": float(np.mean([r["nu_est"] for r in recs])),
-                "nu_est_std": float(np.std([r["nu_est"] for r in recs])),
+                "nu_est_std": sample_std([r["nu_est"] for r in recs]),
                 "nu_rel_err_pct_mean": float(np.mean(nu_errs)),
-                "nu_rel_err_pct_std": float(np.std(nu_errs)),
+                "nu_rel_err_pct_std": sample_std(nu_errs),
                 "nu_rel_err_pct_median": float(np.median(nu_errs)),
                 "nu_signed_err_pct_mean": float(np.mean(signed_errs)),
                 "field_rel_l2_mean": float(np.mean(fl2s)),
-                "field_rel_l2_std": float(np.std(fl2s)),
+                "field_rel_l2_std": sample_std(fl2s),
                 "shock_obs_frac_mean": float(np.mean([r["shock_obs_frac"] for r in recs])),
                 "train_time_mean": float(np.mean([r["train_time_sec"] for r in recs])),
                 "per_seed": recs,
@@ -533,7 +538,7 @@ def main():
         fwd2d_summary[mode_key] = {
             "label": mode_label, "n_seeds": len(recs), "median_seed": med_rec["seed"],
             "num_params": recs[0]["num_params"],
-            "rel_l2_mean": float(np.mean(l2s)), "rel_l2_std": float(np.std(l2s)),
+            "rel_l2_mean": float(np.mean(l2s)), "rel_l2_std": sample_std(l2s),
             "rel_l2_median": float(np.median(l2s)),
             "rmse_mean": float(np.mean([r["rmse"] for r in recs])),
             "mae_mean": float(np.mean([r["mae"] for r in recs])),
@@ -594,11 +599,11 @@ def main():
                 "alpha_true": ALPHA_TRUE, "n_seeds": len(recs), "median_seed": med_rec["seed"],
                 "alpha_est_mean": float(np.mean([r["alpha_est"] for r in recs])),
                 "alpha_rel_err_pct_mean": float(np.mean(a_errs)),
-                "alpha_rel_err_pct_std": float(np.std(a_errs)),
+                "alpha_rel_err_pct_std": sample_std(a_errs),
                 "alpha_rel_err_pct_median": float(np.median(a_errs)),
                 "alpha_signed_err_pct_mean": float(np.mean([r["alpha_signed_err_pct"] for r in recs])),
                 "field_rel_l2_mean": float(np.mean(fl2s)),
-                "field_rel_l2_std": float(np.std(fl2s)),
+                "field_rel_l2_std": sample_std(fl2s),
                 "train_time_mean": float(np.mean([r["train_time_sec"] for r in recs])),
                 "per_seed": recs,
             }

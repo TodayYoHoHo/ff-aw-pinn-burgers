@@ -1,9 +1,9 @@
 r"""Exact analytical reference solver for the 2D transient multi-mode heat conduction equation.
 
 PDE (2D isotropic heat diffusion with multi-scale spatial modes):
-    T_t = alpha * (T_xx + T_yy),   (x, y) in [0, 1]^2, t in [0, 1]
+    T_t = alpha * (T_xx + T_yy),   (x, y) in D = [0, 1]^2, t in [0, 1]
     T(x, y, 0) = sin(pi*x)*sin(pi*y) + 0.35 * sin(3*pi*x)*sin(3*pi*y)
-    T|_{\partial\Omega} = 0
+    T|_{\partial D} = 0
     alpha_true = 0.02
 
 Closed-form analytical solution:
